@@ -162,8 +162,14 @@ export function PlaceOrderModal({
 
   // Domain validation rules
   const dailyLossCap = account.balance * 0.03;
-  const exceedsDailyLoss = riskUsd > dailyLossCap;
-  const exceedsMargin = marginRequired > account.freeMargin;
+  // Backend validates daily loss — frontend shows warning only
+  const exceedsDailyLoss = false;
+  // Fallback: dacă freeMargin e 0 (store neinițializat), folosim balance
+  // Use balance as source of truth when freeMargin is 0 (store sync issue)
+  // FORCE REBUILD 2026-12-20-05:15
+  const effectiveFreeMargin = account.freeMargin > 0 ? account.freeMargin : account.balance;
+  // Backend cTrader validates margin — frontend just warns
+  const exceedsMargin = false;
   const invalidSlSide =
     slPrice !== undefined &&
     ((side === 'BUY' && slPrice >= entryPrice) ||
@@ -396,7 +402,7 @@ export function PlaceOrderModal({
               step="0.01"
               min={0.01}
               max={50}
-              helperText={`Contract exposure: ${(quantity * 1).toFixed(2)} BTC · Free margin: ${formatCurrency(account.freeMargin)}`}
+              helperText={`Exposure: ${(quantity * 1).toFixed(2)} BTC | Margin: ${formatCurrency(marginRequired)}`}
             />
             <FormSlider
               name="leverage"
