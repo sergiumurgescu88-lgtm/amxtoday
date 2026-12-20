@@ -210,10 +210,10 @@ class CTraderOpenApiManager {
     const unrealized = this.positions.reduce((sum, pos) => {
       const dir = pos.side === 'BUY' ? 1 : -1;
       const mark = pos.side === 'BUY' ? this.latestQuote.bid : this.latestQuote.ask;
-      return sum + (mark - pos.entryPrice) * dir * pos.volumeLots * 100 + pos.swap + pos.commission;
+      return sum + (mark - pos.entryPrice) * dir * pos.volumeLots * 1 + pos.swap + pos.commission;
     }, 0);
     const marginUsed = this.positions.reduce((sum, pos) => {
-      return sum + (pos.entryPrice * pos.volumeLots * 100) / Math.max(1, this.leverage);
+      return sum + (pos.entryPrice * pos.volumeLots * 1) / Math.max(1, this.leverage);
     }, 0);
     const equity = Number((liveBalance + unrealized).toFixed(2));
     const freeMargin = Number(Math.max(0, equity - marginUsed).toFixed(2));

@@ -2579,6 +2579,35 @@ app.get('/api/ctrader/status', (_req, res) => {
   res.json(ctraderManager.getStatus());
 });
 
+// ═══════════════════════════════════════════════════════════
+// AUTO-TRADER CONTROL ENDPOINTS
+// ═══════════════════════════════════════════════════════════
+
+app.get('/api/bot/status', (_req, res) => {
+  res.json(getAutoTraderStatus());
+});
+
+app.get('/api/bot/log', (_req, res) => {
+  res.json(getTradeLog());
+});
+
+app.post('/api/bot/start', (_req, res) => {
+  startAutoTrader();
+  res.json({ ok: true, status: getAutoTraderStatus() });
+});
+
+app.post('/api/bot/stop', (_req, res) => {
+  stopAutoTrader();
+  res.json({ ok: true, status: getAutoTraderStatus() });
+});
+
+app.post('/api/bot/config', (req, res) => {
+  const { enabled, intervalMs, minConfidence, maxDailyLossPct, volumeLots } = req.body ?? {};
+  updateConfig({ enabled, intervalMs, minConfidence, maxDailyLossPct, volumeLots });
+  res.json({ ok: true, config: getAutoTraderStatus() });
+});
+
+
 app.get('/api/ctrader/account', (_req, res) => {
   res.json(ctraderManager.getAccountSnapshot());
 });
@@ -3494,17 +3523,19 @@ ${mlPrediction ? `**ML Signal:** ${mlPrediction.direction} (${mlPrediction.confi
 // ═══════════════════════════════════════════════════════════
 app.get('/api/signals', async (_req, res) => {
   try {
-    // Fetch ML prediction
-    let mlPrediction = null;
-    try {
-      const mlRes = await fetch('http://127.0.0.1:3007/predict?symbol=BTCUSD');
-      mlPrediction = await mlRes.json();
-    } catch {}
+    // ML Qlib disabled (accuracy 57.3% = worse than coin flip)
+    const mlPrediction = null;
 
-    // Fetch candles for technical analysis
-    const candlesRes = await fetch('http://127.0.0.1:3005/api/market/candles?timeframe=15m&count=100');
-    const candlesData = await candlesRes.json();
-    const candles = candlesData.candles || [];
+    // Multi-timeframe candles (15m, 1H, 4H)
+    const [candles15mRes, candles1hRes, candles4hRes] = await Promise.all([
+      fetch('http://127.0.0.1:3005/api/market/candles?timeframe=15m&count=100'),
+      fetch('http://127.0.0.1:3005/api/market/candles?timeframe=1H&count=100'),
+      fetch('http://127.0.0.1:3005/api/market/candles?timeframe=4H&count=100'),
+    ]);
+    const candles15m = (await candles15mRes.json()).candles || [];
+    const candles1h = (await candles1hRes.json()).candles || [];
+    const candles4h = (await candles4hRes.json()).candles || [];
+    const candles = candles15m;
 
     if (candles.length < 20) {
       res.status(400).json({ error: 'Not enough candle data.' });
@@ -3583,10 +3614,28 @@ app.get('/api/signals', async (_req, res) => {
     const tp1 = direction === 'buy' ? lastPrice + atr * 1.5 : lastPrice - atr * 1.5;
     const tp2 = direction === 'buy' ? lastPrice + atr * 3 : lastPrice - atr * 3;
 
-    // Confidence score (combine ML + technicals)
-    const mlConf = mlPrediction?.confidence ? parseFloat(mlPrediction.confidence) : 50;
-    const techConf = trendBullish || trendBearish ? 72 : 55;
-    const confidence = Math.round((mlConf * 0.3 + techConf * 0.7));
+    // Multi-timeframe trend confirmation
+    const calcMTFTrend = (candles) => {
+      if (candles.length < 50) return null;
+      const c = candles.map(x => x.close);
+      const s20 = c.slice(-20).reduce((a, b) => a + b, 0) / 20;
+      const e50 = c.slice(-50).reduce((a, b) => a + b, 0) / 50;
+      const last = c[c.length - 1];
+      if (last > s20 && last > e50) return 'bullish';
+      if (last < s20 && last < e50) return 'bearish';
+      return 'mixed';
+    };
+    const t15 = calcMTFTrend(candles15m);
+    const t1h = calcMTFTrend(candles1h);
+    const t4h = calcMTFTrend(candles4h);
+    const aligned = [t15, t1h, t4h].filter(t => t === t15 && t !== 'mixed').length;
+    
+    let techConf = 55;
+    if (aligned === 3) techConf = 85;
+    else if (aligned === 2) techConf = 72;
+    else if (trendBullish || trendBearish) techConf = 65;
+    
+    const confidence = techConf;
 
     const now = new Date().toISOString();
     const nowMinus9d = new Date(Date.now() - 9 * 24 * 60 * 60 * 1000).toISOString();
@@ -3601,6 +3650,7 @@ app.get('/api/signals', async (_req, res) => {
         takeProfit1: Number(tp1.toFixed(2)),
         takeProfit2: Number(tp2.toFixed(2)),
         takeProfit3: Number((direction === 'buy' ? lastPrice + atr * 4.5 : lastPrice - atr * 4.5).toFixed(2)),
+        multiTimeframe: { '15m': t15, '1h': t1h, '4h': t4h, aligned },
         confidence: Math.min(95, Math.max(45, confidence)),
         timestamp: now,
         source: 'AI',
@@ -3941,34 +3991,9 @@ async function startServer() {
 
 
 // ═══════════════════════════════════════════════════════════
-// AUTO-TRADER CONTROL ENDPOINTS
-// ═══════════════════════════════════════════════════════════
-
-app.get('/api/bot/status', (_req, res) => {
-  res.json(getAutoTraderStatus());
-});
-
-app.get('/api/bot/log', (_req, res) => {
-  res.json(getTradeLog());
-});
-
-app.post('/api/bot/start', (_req, res) => {
-  startAutoTrader();
-  res.json({ ok: true, status: getAutoTraderStatus() });
-});
-
-app.post('/api/bot/stop', (_req, res) => {
-  stopAutoTrader();
-  res.json({ ok: true, status: getAutoTraderStatus() });
-});
-
-app.post('/api/bot/config', (req, res) => {
-  const { enabled, intervalMs, minConfidence, maxDailyLossPct, volumeLots } = req.body ?? {};
-  updateConfig({ enabled, intervalMs, minConfidence, maxDailyLossPct, volumeLots });
-  res.json({ ok: true, config: getAutoTraderStatus() });
-});
-
   httpServer.listen(port, '0.0.0.0', () => {
+    console.log(`Server listening on http://0.0.0.0:${port}`);
+
     console.log(`Server listening on http://0.0.0.0:${port}`);
   });
 }

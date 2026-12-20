@@ -78,7 +78,7 @@ export const COURSE_CATALOG: CourseProduct[] = [
     title: 'BTCUSD Mastery',
     priceUsd: 299,
     tagline:
-      'Complete institutional BTC execution blueprint by Sergiu Murgescu: The Prop Firm Nightmare | 96% Funding Rate.',
+      'Complete institutional BTC execution blueprint by Sergiu Murgescu · PropPayouts BTC.',
     videoCount: 18,
     pdfGuidesCount: 6,
     liveQaCadence: 'Weekly Live Q&A Sessions (Thu 14:00 UTC)',
@@ -196,7 +196,7 @@ export const INITIAL_MERCH_CATALOG: MerchProduct[] = [
   },
   {
     id: 'merch-tee-nightmare',
-    name: '“The Prop Firm Nightmare” Heavyweight Tee',
+    name: '“PropPayouts BTC” Heavyweight Tee',
     category: 'T-Shirts',
     priceUsd: 38,
     podProvider: 'printful',
@@ -208,7 +208,7 @@ export const INITIAL_MERCH_CATALOG: MerchProduct[] = [
   },
   {
     id: 'merch-hoodie-core',
-    name: '“The Prop Firm Nightmare” Desk Hoodie',
+    name: '“PropPayouts BTC” Desk Hoodie',
     category: 'Hoodies',
     priceUsd: 74,
     podProvider: 'printful',
@@ -244,7 +244,7 @@ export const INITIAL_MERCH_CATALOG: MerchProduct[] = [
   },
   {
     id: 'merch-stickers',
-    name: '“Prop Firm Nightmare” Holographic Sticker Pack',
+    name: '“PropPayouts BTC” Holographic Sticker Pack',
     category: 'Stickers',
     priceUsd: 14,
     podProvider: 'printful',

@@ -22,6 +22,7 @@ import { queryClient } from '@/lib/queryClient';
 import { marketWsClient, type FeedStatusSnapshot } from '@/lib/websocket';
 import type { PendingOrder, Position } from '@/types/trading';
 import { cn } from '@/lib/utils';
+import { BotControlPanel } from '@/components/dashboard/BotControlPanel';
 
 export function SettingsPanel() {
   const settings = useTradingStore((s) => s.settings);
@@ -574,4 +575,6 @@ export function SettingsPanel() {
       </form>
     </div>
   );
+      <BotControlPanel />
+
 }

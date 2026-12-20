@@ -124,7 +124,7 @@ export function CoursesView() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-[#1E2430] pb-5">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-[#B45309] dark:text-[#F7931A]">
-            Sergiu Murgescu: The Prop Firm Nightmare | 96% Funding Rate
+            Sergiu Murgescu · PropPayouts BTC
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             Institutional Trading Courses &amp; Academy
@@ -334,7 +334,7 @@ export function CoursesView() {
       {activeCourse && (
         <Card
           title={`Self-Hosted LMS Player — ${activeCourse.title}`}
-          subtitle="Sergiu Murgescu: The Prop Firm Nightmare | 96% Funding Rate"
+          subtitle="Sergiu Murgescu · PropPayouts BTC"
           action={
             <Button
               type="button"

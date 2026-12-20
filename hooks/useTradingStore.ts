@@ -73,7 +73,7 @@ export const useTradingStore = create<TradingState>()(
   notifications: INITIAL_NOTIFICATIONS,
   accountBaseBalance: 123685.4,
   accountTier: 'Institutional',
-  leverage: 100,
+  leverage: 30,
   settings: {
     defaultLots: 0.5,
     maxRiskPercent: 2.0,
@@ -270,7 +270,7 @@ export const useTradingStore = create<TradingState>()(
   setAccountTier: (tier) =>
     set({
       accountTier: tier,
-      leverage: tier === 'Institutional' ? 100 : 50,
+      leverage: tier === 'Institutional' ? 30 : 30,
     }),
 
   updateSettings: (partial) =>

@@ -60,8 +60,8 @@ export function IndicatorsView() {
   ) => {
     const content =
       format === 'pine'
-        ? `// License Key: ${licenseKey}\n// Brand: Sergiu Murgescu: The Prop Firm Nightmare | 96% Funding Rate\n${ind.pineScriptSnippet}\n`
-        : `//+------------------------------------------------------------------+\n//| ${ind.name} EA\n//| License: ${licenseKey}\n//| Sergiu Murgescu: The Prop Firm Nightmare | 96% Funding Rate\n//+------------------------------------------------------------------+\ninput string LicenseKey = "${licenseKey}";\ninput double RiskPercent = 1.0;\nint OnInit() { return(INIT_SUCCEEDED); }\nvoid OnTick() { /* Institutional execution hooks */ }\n`;
+        ? `// License Key: ${licenseKey}\n// Brand: Sergiu Murgescu · PropPayouts BTC\n${ind.pineScriptSnippet}\n`
+        : `//+------------------------------------------------------------------+\n//| ${ind.name} EA\n//| License: ${licenseKey}\n//| Sergiu Murgescu · PropPayouts BTC\n//+------------------------------------------------------------------+\ninput string LicenseKey = "${licenseKey}";\ninput double RiskPercent = 1.0;\nint OnInit() { return(INIT_SUCCEEDED); }\nvoid OnTick() { /* Institutional execution hooks */ }\n`;
 
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -77,7 +77,7 @@ export function IndicatorsView() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-[#1E2430] pb-5">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-[#B45309] dark:text-[#F7931A]">
-            Sergiu Murgescu: The Prop Firm Nightmare | 96% Funding Rate
+            Sergiu Murgescu · PropPayouts BTC
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             Premium Indicators &amp; Institutional Scripts
