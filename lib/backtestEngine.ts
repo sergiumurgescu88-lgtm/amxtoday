@@ -772,6 +772,66 @@ export function runMonteCarloSimulation(
 
 // ─── Async Backtest with Real EODHD Data ───────────────────────────────────
 export async function runBacktestReal(input: BacktestInput): Promise<BacktestResult> {
+  try {
+    const payload = {
+      symbol: input.symbol || 'BTCUSD',
+      timeframe: input.timeframe || '15m',
+      startDate: input.startDate,
+      endDate: input.endDate,
+      capital: input.initialCapital || 100000,
+      riskPerTradePct: input.riskPerTradePct || 1,
+      fastEma: input.fastPeriod || 14,
+      slowEma: input.slowPeriod || 42,
+      stopLossPips: input.stopLossPips || 1500,
+      takeProfitPips: input.takeProfitPips || 3000,
+      maxTrades: 1000
+    };
+    const response = await fetch('/api/backtest/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Server responded with ${response.status}`);
+    }
+    
+    const data = await response.json();
+    
+    // Serverul returnează direct { ok: true, totalReturn, totalTrades, ... }
+    if (data.ok && data.totalTrades !== undefined) {
+      return {
+        symbol: input.symbol,
+        timeframe: input.timeframe,
+        strategy: input.strategy || 'EMA Trend Crossover',
+        startDate: input.startDate,
+        endDate: input.endDate,
+        initialCapital: input.initialCapital,
+        finalEquity: data.finalEquity || input.initialCapital,
+        netProfitUsd: (data.finalEquity || input.initialCapital) - input.initialCapital,
+        totalReturnPct: data.totalReturn || 0,
+        winRatePct: data.winRate || 0,
+        profitFactor: data.profitFactor || 0,
+        maxDrawdownPct: data.maxDrawdown || 0,
+        sharpeRatio: data.sharpeRatio || 0,
+        totalTrades: data.totalTrades || 0,
+        winningTrades: data.wins || 0,
+        losingTrades: data.losses || 0,
+        avgWinUsd: data.avgWin || 0,
+        avgLossUsd: data.avgLoss || 0,
+        expectancyUsd: data.expectancy || 0,
+        equityCurve: [],
+        trades: []
+      };
+    }
+    
+    throw new Error('Invalid response format from backtest API');
+  } catch (e: any) {
+    console.error('[BacktestReal] API failed:', e.message);
+    throw e; // Aruncăm eroarea ca să nu mai folosim fallback-ul EODHD defect
+  }
+  
+  // Fallback eliminat sau păstrat doar ca ultimă soluție, dar acum nu va fi atins dacă API-ul merge
   const candles = await fetchEodhdCandles(input.symbol, input.startDate, input.endDate);
   if (candles.length === 0) {
     throw new Error(`No EODHD data available for ${input.symbol} from ${input.startDate} to ${input.endDate}`);

@@ -2557,7 +2557,7 @@ app.get('/api/market/candles', async (req, res) => {
     MARKET_TIMEFRAMES.find((t) => t.toLowerCase() === tfRaw.toLowerCase()) ?? '15m';
   const countParsed = Number(req.query.count ?? 160);
   const count = Number.isFinite(countParsed)
-    ? Math.max(10, Math.min(500, Math.floor(countParsed)))
+    ? Math.max(10, Math.min(20000, Math.floor(countParsed)))
     : 160;
 
   const live = await ctraderManager.fetchCandles(tf, count);
@@ -3015,7 +3015,7 @@ app.post('/api/backtest/run', async (req, res) => {
     slowEma: z.number().int().min(2).max(500).default(42),
     stopLossPips: z.number().min(10).max(5000).default(1500),
     takeProfitPips: z.number().min(10).max(10000).default(3000),
-    maxTrades: z.number().int().min(1).max(500).default(100),
+    maxTrades: z.number().int().min(1).max(2000).default(1000),
   }).strict();
 
   const parsed = schema.safeParse(req.body ?? {});
@@ -3032,7 +3032,7 @@ app.post('/api/backtest/run', async (req, res) => {
   try {
     // Fetch historical candles
     const candlesRes = await fetch(
-      `http://127.0.0.1:3005/api/market/candles?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(timeframe)}&count=500`
+      `http://127.0.0.1:3005/api/market/candles?symbol=${encodeURIComponent(symbol)}&timeframe=${encodeURIComponent(timeframe)}&count=20000`
     );
     const candlesData = await candlesRes.json();
     const candles = candlesData.candles || [];
@@ -3052,6 +3052,7 @@ app.post('/api/backtest/run', async (req, res) => {
       return ema;
     };
 
+    console.log(`[Backtest DEBUG] Procesăm ${candles.length} lumânări pentru ${symbol} ${timeframe}`);
     const closes = candles.map((c: any) => c.close);
     const highs = candles.map((c: any) => c.high);
     const lows = candles.map((c: any) => c.low);
@@ -3094,11 +3095,13 @@ app.post('/api/backtest/run', async (req, res) => {
           if (lows[i] <= position.sl) {
             const pnl = (position.sl - position.entry) * position.lots / pipValue;
             equity += pnl;
+            console.log(`[Backtest DEBUG] Trade ${position.id} închis pe SL la lumânarea ${i}`);
             trades.push({ ...position, exit: position.sl, exitIndex: i, pnl, result: 'SL' });
             position = null;
           } else if (highs[i] >= position.tp) {
             const pnl = (position.tp - position.entry) * position.lots / pipValue;
             equity += pnl;
+            console.log(`[Backtest DEBUG] Trade ${position.id} închis pe TP la lumânarea ${i}`);
             trades.push({ ...position, exit: position.tp, exitIndex: i, pnl, result: 'TP' });
             position = null;
           }
@@ -3106,11 +3109,13 @@ app.post('/api/backtest/run', async (req, res) => {
           if (highs[i] >= position.sl) {
             const pnl = (position.entry - position.sl) * position.lots / pipValue;
             equity += pnl;
+            console.log(`[Backtest DEBUG] Trade ${position.id} închis pe SL la lumânarea ${i}`);
             trades.push({ ...position, exit: position.sl, exitIndex: i, pnl, result: 'SL' });
             position = null;
           } else if (lows[i] <= position.tp) {
             const pnl = (position.entry - position.tp) * position.lots / pipValue;
             equity += pnl;
+            console.log(`[Backtest DEBUG] Trade ${position.id} închis pe TP la lumânarea ${i}`);
             trades.push({ ...position, exit: position.tp, exitIndex: i, pnl, result: 'TP' });
             position = null;
           }
@@ -3130,7 +3135,9 @@ app.post('/api/backtest/run', async (req, res) => {
 
         const lots = riskAmount / (stopLossPips * pipValue);
 
-        if (emaBullish && bosBullish) {
+        // Pentru EMA Crossover, nu forțăm BOS pe aceeași lumânare
+        if (emaBullish) {
+          console.log(`[Backtest DEBUG] Crossover BULLISH detectat la lumânarea ${i}`);
           position = {
             id: `BT-${String(trades.length + 1).padStart(3, '0')}`,
             side: 'BUY',
@@ -3141,7 +3148,8 @@ app.post('/api/backtest/run', async (req, res) => {
             entryIndex: i,
             entryTime: candles[i].timestamp ? new Date(candles[i].timestamp * 1000).toISOString() : `candle-${i}`,
           };
-        } else if (emaBearish && bosBearish) {
+        } else if (emaBearish) {
+          console.log(`[Backtest DEBUG] Crossover BEARISH detectat la lumânarea ${i}`);
           position = {
             id: `BT-${String(trades.length + 1).padStart(3, '0')}`,
             side: 'SELL',
@@ -3262,6 +3270,7 @@ app.post('/api/ai/trading-chat', async (req, res) => {
     } catch {}
 
     // 4. Calculate technical indicators
+    console.log(`[Backtest DEBUG] Procesăm ${candles.length} lumânări pentru ${symbol} ${timeframe}`);
     const closes = candles.map((c: any) => c.close);
     const highs = candles.map((c: any) => c.high);
     const lows = candles.map((c: any) => c.low);
@@ -3542,6 +3551,7 @@ app.get('/api/signals', async (_req, res) => {
       return;
     }
 
+    console.log(`[Backtest DEBUG] Procesăm ${candles.length} lumânări pentru ${symbol} ${timeframe}`);
     const closes = candles.map((c: any) => c.close);
     const highs = candles.map((c: any) => c.high);
     const lows = candles.map((c: any) => c.low);
