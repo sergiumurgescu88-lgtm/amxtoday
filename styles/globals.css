@@ -104,3 +104,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Mobile safe-area (iPhone notch / Android gesture bar) */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+body {
+  overscroll-behavior-y: none;
+}
+input, select, textarea {
+  font-size: 16px; /* anti auto-zoom iOS */
+}

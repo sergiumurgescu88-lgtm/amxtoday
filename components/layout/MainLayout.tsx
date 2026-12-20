@@ -3,6 +3,7 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { TopBar } from '@/components/layout/TopBar';
 import { Footer } from '@/components/layout/Footer';
 import { Notifications } from '@/components/realtime/Notifications';
@@ -173,8 +174,9 @@ export function MainLayout({
           onLogout={handleLogout}
         />
         <TickerTape />
+        <MobileBottomNav onOpenMore={handleOpenMobile} />
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main className="flex-1 p-4 sm:p-6 pb-24 lg:pb-6">
           <div className="mx-auto max-w-[1600px] space-y-6">
             {signedOutBanner && (
               <Card variant="outlined" className="py-4 px-5">
