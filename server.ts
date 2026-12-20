@@ -190,6 +190,7 @@ import type { SubscriptionTier } from './types/index.ts';
 import type { Timeframe } from './types/trading.ts';
 import { startExecutor, stopExecutor, getExecutorStatus } from './lib/strategyExecutor.ts';
 import { ctraderManager } from './lib/ctrader.ts';
+import { startAutoTrader, stopAutoTrader, getAutoTraderStatus, getTradeLog, updateConfig } from './lib/autoTrader';
 import { fetchEconomicCalendar, fetchCompanyNews, getFinnhubStatus } from './lib/finnhub.ts';
 import { fetchHistoricalData, fetchTechnicalIndicators, getEodhdStatus } from './lib/eodhd.ts';
 import { generateHistoricalCandles } from './lib/market-engine.ts';
@@ -3797,6 +3798,11 @@ async function startServer() {
   const port = Number(process.env['PORT'] || 3000);
   ctraderManager.initFromEnv();
 
+  // Auto-trader startup
+  if (process.env['AUTO_TRADER_ENABLED'] === 'true') {
+    startAutoTrader();
+  }
+
   if (process.env['NODE_ENV'] !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -3932,6 +3938,35 @@ async function startServer() {
       }
     });
   });
+
+
+// ═══════════════════════════════════════════════════════════
+// AUTO-TRADER CONTROL ENDPOINTS
+// ═══════════════════════════════════════════════════════════
+
+app.get('/api/bot/status', (_req, res) => {
+  res.json(getAutoTraderStatus());
+});
+
+app.get('/api/bot/log', (_req, res) => {
+  res.json(getTradeLog());
+});
+
+app.post('/api/bot/start', (_req, res) => {
+  startAutoTrader();
+  res.json({ ok: true, status: getAutoTraderStatus() });
+});
+
+app.post('/api/bot/stop', (_req, res) => {
+  stopAutoTrader();
+  res.json({ ok: true, status: getAutoTraderStatus() });
+});
+
+app.post('/api/bot/config', (req, res) => {
+  const { enabled, intervalMs, minConfidence, maxDailyLossPct, volumeLots } = req.body ?? {};
+  updateConfig({ enabled, intervalMs, minConfidence, maxDailyLossPct, volumeLots });
+  res.json({ ok: true, config: getAutoTraderStatus() });
+});
 
   httpServer.listen(port, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${port}`);
