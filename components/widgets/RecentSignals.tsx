@@ -202,7 +202,7 @@ export const RecentSignals = memo(function RecentSignals() {
                     </div>
                   </div>
 
-                  {/* Confidence Bar */}
+                  {/* Confidence Bar + MTF Badge */}
                   <div className="mt-3 flex items-center gap-3">
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
                       Confidence {sig.confidence}%
@@ -213,6 +213,25 @@ export const RecentSignals = memo(function RecentSignals() {
                         style={{ width: `${sig.confidence}%` }}
                       />
                     </div>
+                    {/* MTF Alignment Badge */}
+                    {(() => {
+                      const mtf = (sig as any).multiTimeframe;
+                      if (!mtf || typeof mtf.aligned !== 'number') return null;
+                      const aligned = mtf.aligned;
+                      const badgeColor =
+                        aligned === 3 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30' :
+                        aligned === 2 ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30' :
+                        'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30';
+                      const badgeText =
+                        aligned === 3 ? '🟢 3/3 ALIGNED' :
+                        aligned === 2 ? '🟡 2/3 ALIGNED' :
+                        '⚪ 1/3 MIXED';
+                      return (
+                        <span className={cn('ml-2 px-2 py-0.5 rounded-md text-[10px] font-semibold border', badgeColor)}>
+                          {badgeText}
+                        </span>
+                      );
+                    })()}
                   </div>
                 </div>
               );

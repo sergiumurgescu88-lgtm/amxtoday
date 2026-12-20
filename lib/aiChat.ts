@@ -1279,13 +1279,17 @@ export async function sendChatMessage(params: {
     });
   }
 
+  // MTF alignment bonus (3/3 = +10, 2/3 = +5, 1/3 = 0)
+  const mtfBonus = (ctx as any).mtfAlignment?.aligned === 3 ? 10 :
+                   (ctx as any).mtfAlignment?.aligned === 2 ? 5 : 0;
+  
   const confidence =
     acc.confidenceSignals.length > 0
-      ? Math.round(
+      ? Math.min(95, Math.round(
           acc.confidenceSignals.reduce((a, b) => a + b, 0) /
             acc.confidenceSignals.length
-        )
-      : 82;
+        ) + mtfBonus)
+      : 60 + mtfBonus; // Fallback bazat pe MTF, nu hardcoded 82
 
   const sourceLabel =
     activeProvider === 'openrouter'

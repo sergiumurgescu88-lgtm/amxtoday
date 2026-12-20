@@ -182,7 +182,7 @@ export const COURSE_CATALOG: CourseProduct[] = [
 export const INITIAL_MERCH_CATALOG: MerchProduct[] = [
   {
     id: 'merch-hoodie-limited',
-    name: '“96% Funding Rate” BTC Orange Limited Hoodie',
+    name: '“PropPayouts BTC” Orange Limited Hoodie',
     category: 'Hoodies',
     priceUsd: 119,
     podProvider: 'printful',
@@ -219,7 +219,7 @@ export const INITIAL_MERCH_CATALOG: MerchProduct[] = [
   },
   {
     id: 'merch-journal',
-    name: '“96% Discipline” Hardcover Trading Journal',
+    name: '“PropPayouts BTC” Hardcover Trading Journal',
     category: 'Trading Journals',
     priceUsd: 42,
     podProvider: 'printify',

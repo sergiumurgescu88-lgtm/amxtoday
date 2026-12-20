@@ -2879,7 +2879,7 @@ app.get('/api/finnhub/calendar', async (req, res) => {
     const importance = Number(req.query.importance) || 3;
     const events = await fetchEconomicCalendar(from, to, importance);
     res.json({ events, count: events.length });
-  } catch (err: any) {
+  } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
@@ -2892,7 +2892,7 @@ app.get('/api/finnhub/company-news', async (req, res) => {
     const limit = Number(req.query.limit) || 10;
     const news = await fetchCompanyNews(symbol, from, to, limit);
     res.json({ news, count: news.length });
-  } catch (err: any) {
+  } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
@@ -2910,7 +2910,7 @@ app.get('/api/eodhd/historical', async (req, res) => {
     const period = (req.query.period as string) || 'd';
     const data = await fetchHistoricalData(symbol, from, to, period);
     res.json({ candles: data, count: data.length });
-  } catch (err: any) {
+  } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
@@ -2922,7 +2922,7 @@ app.get('/api/eodhd/indicators', async (req, res) => {
     const period = Number(req.query.period) || 14;
     const data = await fetchTechnicalIndicators(symbol, fn, period);
     res.json({ indicator: fn, data, count: data.length });
-  } catch (err: any) {
+  } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
@@ -2989,7 +2989,7 @@ app.get('/api/macro/events', async (req, res) => {
     });
 
     res.json(events);
-  } catch (err: any) {
+  } catch (err) {
     console.error('[Macro Events] Error:', err.message);
     res.status(500).json({ error: err.message });
   }
@@ -3209,7 +3209,7 @@ app.post('/api/backtest/run', async (req, res) => {
       trades: trades.slice(0, 50), // limit response size
     });
 
-  } catch (err: any) {
+  } catch (err) {
     res.status(500).json({ error: 'Backtest failed.', details: err.message });
   }
 });
@@ -3512,7 +3512,7 @@ ${mlPrediction ? `**ML Signal:** ${mlPrediction.direction} (${mlPrediction.confi
       timestamp: new Date().toISOString(),
     });
 
-  } catch (err: any) {
+  } catch (err) {
     res.status(500).json({ error: 'AI analysis failed.', details: err.message });
   }
 });
@@ -3683,7 +3683,7 @@ app.get('/api/signals', async (_req, res) => {
     ];
 
     res.json(signals);
-  } catch (err: any) {
+  } catch (err) {
     res.status(500).json({ error: 'Signals generation failed.', details: err.message });
   }
 });
@@ -3806,7 +3806,7 @@ app.get('/api/qlib/health', async (_req, res) => {
     const resp = await fetch('http://localhost:3007/health');
     const data = await resp.json();
     res.json(data);
-  } catch (err: any) {
+  } catch (err) {
     res.status(502).json({ error: 'Qlib service unavailable', detail: err.message });
   }
 });
@@ -3817,7 +3817,7 @@ app.get('/api/qlib/features', async (req, res) => {
     const resp = await fetch(`http://localhost:3007/features?symbol=${encodeURIComponent(symbol)}`);
     const data = await resp.json();
     res.json(data);
-  } catch (err: any) {
+  } catch (err) {
     res.status(502).json({ error: 'Qlib features failed', detail: err.message });
   }
 });
@@ -3828,7 +3828,7 @@ app.get('/api/qlib/predict', async (req, res) => {
     const resp = await fetch(`http://localhost:3007/predict?symbol=${encodeURIComponent(symbol)}`);
     const data = await resp.json();
     res.json(data);
-  } catch (err: any) {
+  } catch (err) {
     res.status(502).json({ error: 'Qlib predict failed', detail: err.message });
   }
 });
@@ -3839,7 +3839,7 @@ app.get('/api/qlib/backtest-ml', async (req, res) => {
     const resp = await fetch(`http://localhost:3007/backtest-ml?symbol=${encodeURIComponent(symbol)}`);
     const data = await resp.json();
     res.json(data);
-  } catch (err: any) {
+  } catch (err) {
     res.status(502).json({ error: 'Qlib backtest-ml failed', detail: err.message });
   }
 });
