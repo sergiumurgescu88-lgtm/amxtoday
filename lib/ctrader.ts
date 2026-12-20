@@ -206,7 +206,7 @@ class CTraderOpenApiManager {
 
   public getAccountSnapshot(): CTraderAccountSnapshot {
     const isLive = this.isLiveActive();
-    const liveBalance = this.balance ?? 51417.73;
+    const liveBalance = this.balance ?? 0;
     const unrealized = this.positions.reduce((sum, pos) => {
       const dir = pos.side === 'BUY' ? 1 : -1;
       const mark = pos.side === 'BUY' ? this.latestQuote.bid : this.latestQuote.ask;

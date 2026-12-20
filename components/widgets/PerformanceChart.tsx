@@ -31,8 +31,6 @@ interface EquityDataPoint {
   tradeNote?: string;
 }
 
-const BASE_CAPITAL = 100_000;
-const G4_TARGET_6_PCT = 106_000;
 
 const DAILY_30_DATA: EquityDataPoint[] = [];
 
